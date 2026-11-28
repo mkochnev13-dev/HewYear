@@ -1,0 +1,174 @@
+// --- 1. ОРАКУЛ И ЗАДАНИЯ ---
+const predictions = [
+  "в 2027 году твоя зарплата вырастет быстрее, чем цены на мандарины в декабре!",
+  "готовь чемоданы: весной тебя ждёт спонтанная поездка, которая станет лучшим воспоминанием года.",
+  "в наступающем году ты наконец-то выспишься и закроешь все старые задачи на раз-два!",
+  "Огненная Коза обещает тебе неожиданную денежную удачу уже в первые три месяца 2027 года.",
+  "в 2027 году ты освоишь новое крутое хобби и станешь звездой любой компании.",
+  "звёзды говорят: все твои смелые идеи в этом году сработают с первой попытки!",
+  "тебя ждёт год приятных сюрпризов, вкусной еды без лишних калорий и верных друзей рядом.",
+  "в 2027 году ты случайно окажешься в нужное время в нужном месте — не упусти этот шанс!"
+];
+
+const challenges = [
+  "📸 Сделайте общее селфи, где все держат мандарины вместо глаз.",
+  "🏆 Назовите главное событие или достижение этого года за 10 секунд.",
+  "🎶 Спойте всей компанией первую строчку любой новогодней песни.",
+  "🕵️ Найдите в комнате предмет красного цвета быстрее всех!",
+  "🥂 Придумайте самый необычный тост, используя слово «синхрофазотрон».",
+  "📱 Покажите самую смешную фотку из своей галереи за этот год.",
+  "🥶 Изобразите без слов любой новогодний фильм, а остальные пусть угадают."
+];
+
+function askOracle() {
+  const nameInput = document.getElementById('guestName').value.trim();
+  const box = document.getElementById('resultBox');
+  const badge = document.getElementById('cardBadge');
+  const text = document.getElementById('cardText');
+
+  const randomPred = predictions[Math.floor(Math.random() * predictions.length)];
+  const prefix = nameInput ? `${nameInput}, ` : "Счастливчик, ";
+
+  box.classList.add('oracle-mode');
+  badge.innerText = "🔮 Оракул 2027 года";
+  text.innerText = prefix + randomPred;
+  playBell(783.99);
+}
+
+function showChallenge() {
+  const box = document.getElementById('resultBox');
+  const badge = document.getElementById('cardBadge');
+  const text = document.getElementById('cardText');
+
+  const randomChal = challenges[Math.floor(Math.random() * challenges.length)];
+
+  box.classList.remove('oracle-mode');
+  badge.innerText = "🎲 Быстрое задание";
+  text.innerText = randomChal;
+}
+
+// --- 2. ИНТЕРАКТИВНАЯ ЁЛКА ---
+let selectedEmoji = '🔴';
+const ornamentButtons = document.querySelectorAll('.ornament-btn');
+const treeStage = document.getElementById('treeStage');
+const ornamentsLayer = document.getElementById('ornamentsLayer');
+
+ornamentButtons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    ornamentButtons.forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedEmoji = btn.dataset.emoji;
+  });
+});
+
+let savedOrnaments = JSON.parse(localStorage.getItem('ny_tree_2027') || '[]');
+
+function renderOrnaments() {
+  ornamentsLayer.innerHTML = '';
+  savedOrnaments.forEach((item, index) => {
+    const el = document.createElement('div');
+    el.className = 'placed-ornament';
+    el.style.left = `${item.x}px`;
+    el.style.top = `${item.y}px`;
+    el.innerHTML = `<span>${item.emoji}</span>` + (item.name ? `<span class="tag">${item.name}</span>` : '');
+
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      savedOrnaments.splice(index, 1);
+      saveAndRenderTree();
+    });
+
+    ornamentsLayer.appendChild(el);
+  });
+}
+
+function saveAndRenderTree() {
+  localStorage.setItem('ny_tree_2027', JSON.stringify(savedOrnaments));
+  renderOrnaments();
+}
+
+treeStage.addEventListener('click', (e) => {
+  const rect = treeStage.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  if (y < 25 || y > 275) return;
+
+  const guestName = document.getElementById('guestName').value.trim().slice(0, 12);
+  savedOrnaments.push({ x, y, emoji: selectedEmoji, name: guestName });
+  playBell(880);
+  saveAndRenderTree();
+});
+
+function clearTree() {
+  savedOrnaments = [];
+  saveAndRenderTree();
+}
+
+let treeLightsOn = true;
+
+function toggleTreeLights() {
+  treeLightsOn = !treeLightsOn;
+  const lights = document.getElementById('treeLightsGroup');
+  const star = document.getElementById('treeStar');
+  const btn = document.getElementById('treeLightsBtn');
+
+  if (treeLightsOn) {
+    lights.classList.add('lit');
+    star.classList.add('lit');
+    btn.innerText = '✨ Огни: Вкл';
+    playBell(1046.50);
+  } else {
+    lights.classList.remove('lit');
+    star.classList.remove('lit');
+    btn.innerText = '✨ Огни: Выкл';
+  }
+}
+
+renderOrnaments();
+
+// --- 3. ТАЙМЕР ---
+let celebrated = false;
+
+function updateTimer() {
+  const now = new Date();
+  const nextYear = now.getFullYear() + 1;
+  const isJanFirst = now.getMonth() === 0 && now.getDate() === 1;
+  
+  if (isJanFirst) {
+    document.getElementById('title').innerText = `С Новым ${now.getFullYear()} годом! 🎄`;
+    document.getElementById('days').innerText = "00";
+    document.getElementById('hours').innerText = "00";
+    document.getElementById('minutes').innerText = "00";
+    document.getElementById('seconds').innerText = "00";
+    document.getElementById('funStat').innerText = "🥂 Ура! Праздник наступил!";
+    if (!celebrated) {
+      launchFireworks();
+      celebrated = true;
+    }
+    return;
+  }
+
+  const target = new Date(`January 1, ${nextYear} 00:00:00`);
+  const diff = target - now;
+
+  const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+  const m = Math.floor((diff / 1000 / 60) % 60);
+  const s = Math.floor((diff / 1000) % 60);
+
+  document.getElementById('title').innerText = `До Нового ${nextYear} года осталось`;
+  document.getElementById('days').innerText = String(d).padStart(2, '0');
+  document.getElementById('hours').innerText = String(h).padStart(2, '0');
+  document.getElementById('minutes').innerText = String(m).padStart(2, '0');
+  document.getElementById('seconds').innerText = String(s).padStart(2, '0');
+
+  const totalHours = Math.floor(diff / (1000 * 60 * 60));
+  const mandarins = totalHours * 2;
+  const movies = Math.floor(totalHours / 3);
+  document.getElementById('funStat').innerText = 
+    `🍊 Это ~${mandarins.toLocaleString('ru-RU')} мандаринов или ${movies} просмотров «Иронии судьбы»`;
+}
+
+updateTimer();
+setInterval(updateTimer, 1000);
