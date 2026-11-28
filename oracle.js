@@ -1,4 +1,3 @@
-// --- ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК ---
 window.switchTab = function(tabName) {
   document.getElementById('tabMain').classList.toggle('active', tabName === 'main');
   document.getElementById('tabWorkshop').classList.toggle('active', tabName === 'workshop');
@@ -7,22 +6,58 @@ window.switchTab = function(tabName) {
   if (typeof playBell === 'function') playBell(659.25);
 };
 
-// --- СОХРАНЕНИЕ ИМЕНИ ГОСТЯ ---
-const nameInputEl = document.getElementById('guestName');
-if (nameInputEl) {
-  nameInputEl.value = localStorage.getItem('ny_guest_name') || '';
-  nameInputEl.addEventListener('input', () => {
-    localStorage.setItem('ny_guest_name', nameInputEl.value);
-  });
+function initGuestAuth() {
+  const savedFirst = localStorage.getItem('ny_first_name') || '';
+  const savedLast = localStorage.getItem('ny_last_name') || '';
+  if (!savedFirst) {
+    document.getElementById('authOverlay').classList.add('visible');
+  } else {
+    updateGuestBadge(savedFirst, savedLast);
+  }
 }
 
-window.getGuestName = function() {
-  const el = document.getElementById('guestName');
-  const val = el ? el.value.trim() : '';
-  return val ? val.slice(0, 14) : 'Гость';
+function updateGuestBadge(first, last) {
+  const badge = document.getElementById('guestBadge');
+  if (!badge) return;
+  const fullName = last ? `${first} ${last}` : first;
+  badge.innerHTML = `👤 ${fullName} <span class="edit-hint">✏️</span>`;
+}
+
+window.openRegistration = function() {
+  document.getElementById('regFirstName').value = localStorage.getItem('ny_first_name') || '';
+  document.getElementById('regLastName').value = localStorage.getItem('ny_last_name') || '';
+  document.getElementById('authOverlay').classList.add('visible');
 };
 
-// --- ПРОВЕРКА ДАТЫ ДЛЯ ОРАКУЛА И ЗАДАНИЙ ---
+window.submitRegistration = function() {
+  const firstInput = document.getElementById('regFirstName');
+  const lastInput = document.getElementById('regLastName');
+  const first = firstInput.value.trim();
+  const last = lastInput.value.trim();
+
+  if (!first) {
+    firstInput.style.borderColor = '#ff4757';
+    firstInput.focus();
+    return;
+  }
+
+  localStorage.setItem('ny_first_name', first);
+  localStorage.setItem('ny_last_name', last);
+  updateGuestBadge(first, last);
+  document.getElementById('authOverlay').classList.remove('visible');
+  if (typeof playBell === 'function') playBell(880);
+};
+
+window.getGuestName = function(shortMode = false) {
+  const first = localStorage.getItem('ny_first_name') || '';
+  const last = localStorage.getItem('ny_last_name') || '';
+  if (!first) return 'Гость';
+  if (shortMode && last) return `${first} ${last}.`;
+  return last ? `${first} ${last}` : first;
+};
+
+initGuestAuth();
+
 window.isHolidayAvailable = function() {
   const params = new URLSearchParams(window.location.search);
   if (params.get('test') === '1') return true;
@@ -76,11 +111,11 @@ const challenges = [
 
 window.askOracle = function() {
   if (!isHolidayAvailable()) return showLockedMessage();
-  const name = document.getElementById('guestName').value.trim();
+  const name = getGuestName(false);
   const box = document.getElementById('resultBox');
   box.classList.add('oracle-mode');
   document.getElementById('cardBadge').innerText = "🔮 Оракул 2027 года";
-  document.getElementById('cardText').innerText = (name ? name + ", " : "Счастливчик, ") + predictions[Math.floor(Math.random() * predictions.length)];
+  document.getElementById('cardText').innerText = `${name}, ` + predictions[Math.floor(Math.random() * predictions.length)];
   if (typeof playBell === 'function') playBell(783.99);
 };
 
