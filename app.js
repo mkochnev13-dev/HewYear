@@ -182,8 +182,54 @@ function toggleTreeLights() {
 
 renderOrnaments();
 
-// --- 3. ТАЙМЕР ---
+// --- 3. ТАЙМЕР И СМЕНА НОВОГОДНИХ ЕДИНИЦ ---
 let celebrated = false;
+let statMode = 0; // Индекс текущего режима отображения
+let lastDiffMs = 0;
+
+const funStatEl = document.getElementById('funStat');
+
+function renderFunStat(diff) {
+  if (diff <= 0) {
+    funStatEl.innerText = "🥂 Ура! Праздник наступил!";
+    return;
+  }
+
+  const totalHours = Math.floor(diff / (1000 * 60 * 60));
+  const totalMinutes = Math.floor(diff / (1000 * 60));
+
+  const modes = [
+    () => {
+      const mandarins = totalHours * 2;
+      return `🍊 Это ~${mandarins.toLocaleString('ru-RU')} мандаринов до боя курантов ↻`;
+    },
+    () => {
+      const movies = Math.max(1, Math.floor(totalHours / 3));
+      return `📺 Это ${movies.toLocaleString('ru-RU')} просмотров «Иронии судьбы» подряд ↻`;
+    },
+    () => {
+      const olivie = Math.max(1, Math.floor(totalHours / 6));
+      return `🥗 Это примерно ${olivie.toLocaleString('ru-RU')} тазиков оливье ↻`;
+    },
+    () => {
+      const sparklers = Math.floor(totalMinutes / 2);
+      return `✨ Можно зажечь ${sparklers.toLocaleString('ru-RU')} бенгальских огней подряд ↻`;
+    },
+    () => {
+      const sleepNights = Math.max(1, Math.floor(totalHours / 8));
+      return `😴 Осталось всего ${sleepNights} полноценных ночей сна до 2027 года ↻`;
+    }
+  ];
+
+  funStatEl.innerText = modes[statMode]();
+}
+
+// Переключение по клику на плашку
+funStatEl.addEventListener('click', () => {
+  statMode = (statMode + 1) % 5;
+  renderFunStat(lastDiffMs);
+  if (typeof playBell === 'function') playBell(659.25);
+});
 
 function updateTimer() {
   const now = new Date();
@@ -198,7 +244,8 @@ function updateTimer() {
     document.getElementById('hours').innerText = "00";
     document.getElementById('minutes').innerText = "00";
     document.getElementById('seconds').innerText = "00";
-    document.getElementById('funStat').innerText = "🥂 Ура! Праздник наступил!";
+    lastDiffMs = 0;
+    renderFunStat(0);
     if (!celebrated && typeof launchFireworks === 'function') {
       launchFireworks();
       celebrated = true;
@@ -208,6 +255,7 @@ function updateTimer() {
 
   const target = new Date(`January 1, ${nextYear} 00:00:00`);
   const diff = target - now;
+  lastDiffMs = diff;
 
   const d = Math.floor(diff / (1000 * 60 * 60 * 24));
   const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
@@ -220,11 +268,7 @@ function updateTimer() {
   document.getElementById('minutes').innerText = String(m).padStart(2, '0');
   document.getElementById('seconds').innerText = String(s).padStart(2, '0');
 
-  const totalHours = Math.floor(diff / (1000 * 60 * 60));
-  const mandarins = totalHours * 2;
-  const movies = Math.floor(totalHours / 3);
-  document.getElementById('funStat').innerText = 
-    `🍊 Это ~${mandarins.toLocaleString('ru-RU')} мандаринов или ${movies} просмотров «Иронии судьбы»`;
+  renderFunStat(diff);
 }
 
 updateTimer();
