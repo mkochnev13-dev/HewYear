@@ -39,6 +39,22 @@ let sharedData = {
   lastAction: "✨ Нарядите ёлку или снеговика — это увидят все гости!"
 };
 
+// Загружаем локальную копию при старте
+try {
+  const localCache = JSON.parse(localStorage.getItem('ny_workshop_backup'));
+  if (localCache && Array.isArray(localCache.ornaments)) {
+    sharedData = { ...sharedData, ...localCache };
+  }
+} catch (e) {}
+
+let isSyncing = false;
+let lastPushTime = 0;
+
+function setFeedStatus(text) {
+  const feedEl = document.getElementById('liveFeed');
+  if (feedEl) feedEl.innerText = text;
+}
+
 function renderWorkshop() {
   const layer = document.getElementById('ornamentsLayer');
   if (layer) {
@@ -85,36 +101,59 @@ function renderWorkshop() {
     if (authEl) authEl.innerText = `Последним наряжал(а): ${sm.updatedBy}`;
   }
 
-  const feedEl = document.getElementById('liveFeed');
-  if (feedEl && sharedData.lastAction) {
-    feedEl.innerText = sharedData.lastAction;
-  }
+  setFeedStatus(sharedData.lastAction);
 }
 
 async function pushSharedData() {
+  lastPushTime = Date.now();
+  // Всегда сохраняем резервную копию в браузер
+  try { localStorage.setItem('ny_workshop_backup', JSON.stringify(sharedData)); } catch (e) {}
   renderWorkshop();
-  if (!API_KEY.includes("ВСТАВЬТЕ")) {
-    try {
-      await fetch(JSONBIN_URL, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY },
-        body: JSON.stringify(sharedData)
-      });
-    } catch (e) {}
+
+  if (!API_KEY || API_KEY.includes("ВСТАВЬТЕ")) {
+    setFeedStatus(sharedData.lastAction + " (⚠️ Не вписан API_KEY в workshop.js)");
+    return;
+  }
+
+  isSyncing = true;
+  try {
+    const res = await fetch(JSONBIN_URL, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Master-Key': API_KEY.trim()
+      },
+      body: JSON.stringify(sharedData)
+    });
+    if (!res.ok) {
+      setFeedStatus(`⚠️ Ошибка сохранения в облако (код ${res.status}). Проверьте API_KEY!`);
+    }
+  } catch (e) {
+    setFeedStatus(sharedData.lastAction + " (💾 Сохранено на этом устройстве)");
+  } finally {
+    isSyncing = false;
   }
 }
 
 async function fetchSharedData() {
-  if (API_KEY.includes("ВСТАВЬТЕ")) return;
+  // Не перезаписываем данные, если идёт отправка или прошло меньше 5 сек после нашего клика
+  if (isSyncing || Date.now() - lastPushTime < 5000) return;
+  if (!API_KEY || API_KEY.includes("ВСТАВЬТЕ")) return;
+
   try {
-    const res = await fetch(`${JSONBIN_URL}/latest`, { headers: { 'X-Master-Key': API_KEY } });
+    const res = await fetch(`${JSONBIN_URL}/latest`, {
+      headers: { 'X-Master-Key': API_KEY.trim() }
+    });
+    if (!res.ok) return;
+
     const json = await res.json();
     const data = json.record;
-    if (data && (data.ornaments || data.snowman)) {
+    if (data && (Array.isArray(data.ornaments) || data.snowman)) {
       sharedData.ornaments = data.ornaments || [];
       sharedData.lightsOn = data.lightsOn !== undefined ? data.lightsOn : true;
       sharedData.snowman = data.snowman || sharedData.snowman;
       sharedData.lastAction = data.lastAction || sharedData.lastAction;
+      try { localStorage.setItem('ny_workshop_backup', JSON.stringify(sharedData)); } catch (e) {}
       renderWorkshop();
     }
   } catch (e) {}
@@ -176,4 +215,4 @@ window.renameSnowman = function() {
 
 renderWorkshop();
 fetchSharedData();
-setInterval(fetchSharedData, 4000);
+setInterval(fetchSharedData, 5000);
