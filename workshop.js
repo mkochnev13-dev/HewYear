@@ -11,6 +11,14 @@ document.querySelectorAll('.ornament-btn').forEach(btn => {
   });
 });
 
+window.toggleLogMobile = function() {
+  const logEl = document.getElementById('activityLog');
+  const iconEl = document.getElementById('logToggleIcon');
+  if (!logEl) return;
+  logEl.classList.toggle('expanded');
+  if (iconEl) iconEl.innerText = logEl.classList.contains('expanded') ? '▲' : '▼';
+};
+
 const hats = [
   `<polygon points="110,62 150,62 144,30 116,30" fill="#64748b" stroke="#334155" stroke-width="2"/><path d="M113,42 Q130,22 147,42" fill="none" stroke="#94a3b8" stroke-width="2"/>`,
   `<path d="M104,63 Q130,15 162,48 L150,63 Z" fill="#ef4444"/><rect x="102" y="57" width="56" height="9" rx="4" fill="#fff"/><circle cx="164" cy="49" r="6" fill="#fff"/>`,
@@ -35,7 +43,8 @@ let sharedData = {
   ornaments: [],
   lightsOn: true,
   snowman: { hat: 0, scarf: 0, face: 0, name: "Снежок", updatedBy: "" },
-  lastAction: "✨ Нарядите ёлку или снеговика — это увидят все гости!"
+  lastAction: "✨ Нарядите ёлку или снеговика — это увидят все гости!",
+  history: []
 };
 
 try {
@@ -45,6 +54,29 @@ try {
 
 let isSyncing = false;
 let lastPushTime = 0;
+
+function addLogEntry(text) {
+  const now = new Date();
+  const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  if (!Array.isArray(sharedData.history)) sharedData.history = [];
+  sharedData.history.unshift({ time: timeStr, text });
+  if (sharedData.history.length > 15) sharedData.history.pop();
+  sharedData.lastAction = text;
+}
+
+function renderActivityLog() {
+  const listEl = document.getElementById('activityList');
+  if (!listEl) return;
+
+  if (!sharedData.history || sharedData.history.length === 0) {
+    listEl.innerHTML = '<li class="log-empty">Пока тихо... Украсьте ёлку или снеговика!</li>';
+    return;
+  }
+
+  listEl.innerHTML = sharedData.history.map(entry =>
+    `<li class="log-item"><span class="log-time">${entry.time}</span>${entry.text}</li>`
+  ).join('');
+}
 
 function setFeedStatus(text) {
   const feedEl = document.getElementById('liveFeed');
@@ -64,7 +96,7 @@ function renderWorkshop() {
       el.onclick = (e) => {
         e.stopPropagation();
         sharedData.ornaments.splice(idx, 1);
-        sharedData.lastAction = `🧹 ${getGuestName(false)} снял(а) игрушку ${item.emoji}`;
+        addLogEntry(`🧹 ${getGuestName(false)} снял(а) ${item.emoji}`);
         pushSharedData();
       };
       layer.appendChild(el);
@@ -98,6 +130,7 @@ function renderWorkshop() {
   }
 
   setFeedStatus(sharedData.lastAction);
+  renderActivityLog();
 }
 
 async function pushSharedData() {
@@ -136,6 +169,7 @@ async function fetchSharedData() {
       sharedData.lightsOn = data.lightsOn !== undefined ? data.lightsOn : true;
       sharedData.snowman = data.snowman || sharedData.snowman;
       sharedData.lastAction = data.lastAction || sharedData.lastAction;
+      sharedData.history = data.history || sharedData.history || [];
       try { localStorage.setItem('ny_workshop_backup', JSON.stringify(sharedData)); } catch (e) {}
       renderWorkshop();
     }
@@ -151,7 +185,7 @@ if (treeStage) {
     if (y < 25 || y > 275) return;
 
     sharedData.ornaments.push({ x, y, emoji: selectedEmoji, name: getGuestName(true) });
-    sharedData.lastAction = `🎄 ${getGuestName(false)} повесил(а) ${selectedEmoji} на ёлку!`;
+    addLogEntry(`🎄 ${getGuestName(false)} повесил(а) ${selectedEmoji} на ёлку`);
     if (typeof playBell === 'function') playBell(880);
     pushSharedData();
   };
@@ -159,25 +193,26 @@ if (treeStage) {
 
 window.clearTree = function() {
   sharedData.ornaments = [];
-  sharedData.lastAction = `🧹 ${getGuestName(false)} снял(а) все игрушки с ёлки`;
+  addLogEntry(`🧹 ${getGuestName(false)} очистил(а) ёлку`);
   pushSharedData();
 };
 
 window.toggleTreeLights = function() {
   sharedData.lightsOn = !sharedData.lightsOn;
-  sharedData.lastAction = sharedData.lightsOn
-    ? `✨ ${getGuestName(false)} зажёг(ла) гирлянду на ёлке!`
-    : `🌑 ${getGuestName(false)} выключил(а) огни на ёлке`;
+  addLogEntry(sharedData.lightsOn
+    ? `✨ ${getGuestName(false)} зажёг(ла) огни на ёлке`
+    : `🌑 ${getGuestName(false)} выключил(а) огни на ёлке`);
   if (sharedData.lightsOn && typeof playBell === 'function') playBell(1046.50);
   pushSharedData();
 };
 
 window.nextSnowmanPart = function(part) {
+  const partNames = { hat: 'шапку', scarf: 'шарф', face: 'лицо' };
   if (part === 'hat') sharedData.snowman.hat = (sharedData.snowman.hat + 1) % hats.length;
   if (part === 'scarf') sharedData.snowman.scarf = (sharedData.snowman.scarf + 1) % scarves.length;
   if (part === 'face') sharedData.snowman.face = (sharedData.snowman.face + 1) % faces.length;
   sharedData.snowman.updatedBy = getGuestName(false);
-  sharedData.lastAction = `⛄ ${getGuestName(false)} обновил(а) наряд снеговика!`;
+  addLogEntry(`⛄ ${getGuestName(false)} поменял(а) ${partNames[part]} снеговику`);
   if (typeof playBell === 'function') playBell(987.77);
   pushSharedData();
 };
@@ -187,7 +222,7 @@ window.renameSnowman = function() {
   if (res && res.trim()) {
     sharedData.snowman.name = res.trim().slice(0, 18);
     sharedData.snowman.updatedBy = getGuestName(false);
-    sharedData.lastAction = `✏️ ${getGuestName(false)} назвал(а) снеговика «${sharedData.snowman.name}»`;
+    addLogEntry(`✏️ ${getGuestName(false)} назвал(а) снеговика «${sharedData.snowman.name}»`);
     if (typeof playBell === 'function') playBell(1046.50);
     pushSharedData();
   }
