@@ -143,12 +143,23 @@ h1 {
 
 .fun-stats {
   background: rgba(255, 140, 0, 0.12);
-  border: 1px dashed rgba(255, 140, 0, 0.4);
+  border: 1px dashed rgba(255, 140, 0, 0.45);
   padding: 10px 22px;
   border-radius: 50px;
   margin-bottom: 26px;
   font-size: 0.98rem;
   color: #fbd38d;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+
+.fun-stats:hover {
+  background: rgba(255, 140, 0, 0.2);
+}
+
+.fun-stats:active {
+  transform: scale(0.96);
 }
 
 .oracle-input-wrap {
