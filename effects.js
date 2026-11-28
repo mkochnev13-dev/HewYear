@@ -1,34 +1,32 @@
-// --- 1. МУЗЫКАЛЬНАЯ ГИРЛЯНДА (WEB AUDIO API) ---
+// --- МУЗЫКАЛЬНАЯ ГИРЛЯНДА ---
 const garlandEl = document.getElementById('garland');
 const bulbColors = ['#ff4757', '#ffd700', '#2ed573', '#1e90ff', '#ff6b81', '#a55eea'];
 const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
 let audioCtx = null;
 
 function playBell(freq) {
-  if (!audioCtx) {
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  }
-  if (audioCtx.state === 'suspended') {
-    audioCtx.resume();
-  }
-
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-
-  osc.type = 'sine';
-  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-  gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
-
-  osc.connect(gain);
-  gain.connect(audioCtx.destination);
-
-  osc.start();
-  osc.stop(audioCtx.currentTime + 0.9);
+  try {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.9);
+  } catch (e) {}
 }
 
 function buildGarland() {
+  if (!garlandEl) return;
   const count = window.innerWidth < 500 ? 10 : 16;
   garlandEl.innerHTML = '';
 
@@ -58,7 +56,7 @@ function buildGarland() {
 }
 buildGarland();
 
-// --- 2. ХОЛСТ: СНЕГ И ВСТРОЕННЫЙ САЛЮТ ---
+// --- СНЕГ И САЛЮТ ---
 const canvas = document.getElementById('snowCanvas');
 const ctx = canvas.getContext('2d');
 let width = canvas.width = window.innerWidth;
@@ -100,11 +98,11 @@ function createBurst(x, y) {
   }
 }
 
-function launchFireworks() {
+window.launchFireworks = function() {
   createBurst(width * 0.5, height * 0.4);
   setTimeout(() => createBurst(width * 0.25, height * 0.35), 200);
   setTimeout(() => createBurst(width * 0.75, height * 0.35), 400);
-}
+};
 
 function animate() {
   ctx.clearRect(0, 0, width, height);
@@ -154,7 +152,7 @@ function animate() {
 }
 animate();
 
-function toggleSnow() {
+window.toggleSnow = function() {
   snowEnabled = !snowEnabled;
   document.getElementById('snowToggleBtn').innerText = snowEnabled ? '❄️ Снег: Вкл' : '❄️ Снег: Выкл';
-}
+};
