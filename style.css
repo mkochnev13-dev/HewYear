@@ -422,8 +422,130 @@ button.locked-btn:hover { transform: none; }
   margin-top: -10px;
 }
 
-@media (max-width: 500px) {
-  .time-box { min-width: 72px; padding: 14px 8px; }
-  .number { font-size: 2.1rem; }
-  h1 { font-size: 1.65rem; }
+/* --- МОБИЛЬНАЯ АДАПТАЦИЯ (ДЛЯ ТЕЛЕФОНОВ) --- */
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 600px) {
+  body {
+    padding: 64px 12px 30px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    line-height: 1.25;
+  }
+
+  .subtitle {
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+  }
+
+  /* Вкладки компактнее */
+  .tabs-bar {
+    padding: 4px;
+    margin-bottom: 18px;
+  }
+
+  .tab-btn {
+    padding: 10px 6px;
+    font-size: 0.82rem;
+    line-height: 1.2;
+  }
+
+  /* Таймер строго в 1 ряд (4 равные колонки) */
+  .timer-container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .time-box {
+    min-width: 0;
+    padding: 12px 4px;
+    border-radius: 12px;
+  }
+
+  .number {
+    font-size: 1.75rem;
+    margin-bottom: 4px;
+  }
+
+  .label {
+    font-size: 0.68rem;
+    letter-spacing: 0.5px;
+  }
+
+  /* Плашка мандаринов */
+  .fun-stats {
+    font-size: 0.85rem;
+    padding: 8px 14px;
+    border-radius: 16px;
+    width: 100%;
+    margin-bottom: 18px;
+  }
+
+  /* Главные кнопки аккуратной сеткой 2x2 */
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  .controls button {
+    width: 100%;
+    padding: 11px 8px;
+    font-size: 0.85rem;
+  }
+
+  /* Карточка результата */
+  .result-card {
+    padding: 14px;
+    font-size: 0.96rem;
+    margin-bottom: 20px;
+  }
+
+  /* Ёлка и Снеговик */
+  .tree-section, .snowman-section {
+    padding: 16px 10px;
+    border-radius: 16px;
+  }
+
+  .ornament-picker {
+    gap: 6px;
+  }
+
+  .ornament-btn {
+    font-size: 1.25rem;
+    padding: 6px 9px;
+  }
+
+  .tree-stage {
+    transform: scale(0.92);
+    transform-origin: top center;
+    margin-bottom: -10px;
+  }
+
+  .snowman-stage {
+    transform: scale(0.92);
+    transform-origin: top center;
+    margin-bottom: 0;
+  }
+
+  .snowman-controls {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+
+  /* Модальное окно регистрации */
+  .auth-modal {
+    padding: 22px 16px;
+  }
 }
