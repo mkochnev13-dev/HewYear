@@ -407,3 +407,13 @@ button {
   .number { font-size: 2.1rem; }
   h1 { font-size: 1.65rem; }
 }
+/* Заблокированные до 31 декабря кнопки */
+button.locked-btn {
+  opacity: 0.55;
+  filter: grayscale(45%);
+  cursor: not-allowed;
+}
+
+button.locked-btn:hover {
+  transform: none;
+}
