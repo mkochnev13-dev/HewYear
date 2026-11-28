@@ -1,4 +1,43 @@
-// --- 1. ОРАКУЛ И ЗАДАНИЯ ---
+// --- 1. ПРОВЕРКА ДАТЫ (ДОСТУП ТОЛЬКО 31 ДЕКАБРЯ И 1 ЯНВАРЯ) ---
+function isHolidayAvailable() {
+  const now = new Date();
+  const month = now.getMonth(); // 11 — декабрь, 0 — январь
+  const day = now.getDate();
+
+  // Открыто 31 декабря (и 1 января, чтобы не закрылось сразу после курантов)
+  return (month === 11 && day === 31) || (month === 0 && day === 1);
+}
+
+function updateHolidayButtonsState() {
+  const oracleBtn = document.querySelector('.btn-oracle');
+  const challengeBtn = document.querySelector('.btn-challenge');
+  const available = isHolidayAvailable();
+
+  if (!available) {
+    oracleBtn.classList.add('locked-btn');
+    challengeBtn.classList.add('locked-btn');
+    oracleBtn.innerText = '🔒 Предсказание (31 дек)';
+    challengeBtn.innerText = '🔒 Задание (31 дек)';
+  } else {
+    oracleBtn.classList.remove('locked-btn');
+    challengeBtn.classList.remove('locked-btn');
+    oracleBtn.innerText = '🔮 Предсказание на 2027';
+    challengeBtn.innerText = '🎲 Задание';
+  }
+}
+
+function showLockedMessage() {
+  const box = document.getElementById('resultBox');
+  const badge = document.getElementById('cardBadge');
+  const text = document.getElementById('cardText');
+
+  box.classList.remove('oracle-mode');
+  badge.innerText = '⏳ Ещё рано!';
+  text.innerText = 'Предсказания и задания для компании откроются ровно 31 декабря. А пока можно нарядить ёлку и поиграть на гирлянде!';
+  playBell(523.25);
+}
+
+// --- ОРАКУЛ И ЗАДАНИЯ ---
 const predictions = [
   "в 2027 году твоя зарплата вырастет быстрее, чем цены на мандарины в декабре!",
   "готовь чемоданы: весной тебя ждёт спонтанная поездка, которая станет лучшим воспоминанием года.",
@@ -21,6 +60,11 @@ const challenges = [
 ];
 
 function askOracle() {
+  if (!isHolidayAvailable()) {
+    showLockedMessage();
+    return;
+  }
+
   const nameInput = document.getElementById('guestName').value.trim();
   const box = document.getElementById('resultBox');
   const badge = document.getElementById('cardBadge');
@@ -36,6 +80,11 @@ function askOracle() {
 }
 
 function showChallenge() {
+  if (!isHolidayAvailable()) {
+    showLockedMessage();
+    return;
+  }
+
   const box = document.getElementById('resultBox');
   const badge = document.getElementById('cardBadge');
   const text = document.getElementById('cardText');
@@ -46,6 +95,10 @@ function showChallenge() {
   badge.innerText = "🎲 Быстрое задание";
   text.innerText = randomChal;
 }
+
+// Проверяем дату сразу при загрузке страницы
+updateHolidayButtonsState();
+
 
 // --- 2. ИНТЕРАКТИВНАЯ ЁЛКА ---
 let selectedEmoji = '🔴';
