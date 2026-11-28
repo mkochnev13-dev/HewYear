@@ -1,17 +1,12 @@
-// --- МУЗЫКАЛЬНАЯ ГИРЛЯНДА ---
 const garlandEl = document.getElementById('garland');
 const bulbColors = ['#ff4757', '#ffd700', '#2ed573', '#1e90ff', '#ff6b81', '#a55eea'];
 const notes = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.50];
 let audioCtx = null;
 
-function playBell(freq) {
+window.playBell = function(freq) {
   try {
-    if (!audioCtx) {
-      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine';
@@ -23,7 +18,7 @@ function playBell(freq) {
     osc.start();
     osc.stop(audioCtx.currentTime + 0.9);
   } catch (e) {}
-}
+};
 
 function buildGarland() {
   if (!garlandEl) return;
@@ -46,17 +41,12 @@ function buildGarland() {
     };
 
     bulb.addEventListener('mousedown', triggerBulb);
-    bulb.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      triggerBulb();
-    });
-
+    bulb.addEventListener('touchstart', (e) => { e.preventDefault(); triggerBulb(); });
     garlandEl.appendChild(bulb);
   }
 }
 buildGarland();
 
-// --- СНЕГ И САЛЮТ ---
 const canvas = document.getElementById('snowCanvas');
 const ctx = canvas.getContext('2d');
 let width = canvas.width = window.innerWidth;
@@ -86,8 +76,7 @@ function createBurst(x, y) {
     const angle = Math.random() * Math.PI * 2;
     const speed = Math.random() * 6 + 2;
     fireworkParticles.push({
-      x: x,
-      y: y,
+      x, y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       r: Math.random() * 3 + 1.5,
@@ -117,10 +106,7 @@ function animate() {
       flake.y += flake.speedY;
       flake.x += flake.speedX + Math.sin(flake.y * 0.01) * 0.3;
 
-      if (flake.y > height) {
-        flake.y = -5;
-        flake.x = Math.random() * width;
-      }
+      if (flake.y > height) { flake.y = -5; flake.x = Math.random() * width; }
       if (flake.x > width) flake.x = 0;
       if (flake.x < 0) flake.x = width;
     }
@@ -134,10 +120,7 @@ function animate() {
     p.vx *= 0.98;
     p.alpha -= p.decay;
 
-    if (p.alpha <= 0) {
-      fireworkParticles.splice(i, 1);
-      continue;
-    }
+    if (p.alpha <= 0) { fireworkParticles.splice(i, 1); continue; }
 
     ctx.save();
     ctx.globalAlpha = p.alpha;
