@@ -1,16 +1,22 @@
-// --- 1. ПРОВЕРКА ДАТЫ (ДОСТУП ТОЛЬКО 31 ДЕКАБРЯ И 1 ЯНВАРЯ) ---
+// --- 1. ПРОВЕРКА ДАТЫ (ДОСТУП ТОЛЬКО 31 ДЕКАБРЯ, 1 ЯНВАРЯ ИЛИ ПО ?test=1) ---
 function isHolidayAvailable() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('test') === '1') {
+    return true;
+  }
+
   const now = new Date();
   const month = now.getMonth(); // 11 — декабрь, 0 — январь
   const day = now.getDate();
 
-  // Открыто 31 декабря (и 1 января, чтобы не закрылось сразу после курантов)
   return (month === 11 && day === 31) || (month === 0 && day === 1);
 }
 
 function updateHolidayButtonsState() {
   const oracleBtn = document.querySelector('.btn-oracle');
   const challengeBtn = document.querySelector('.btn-challenge');
+  if (!oracleBtn || !challengeBtn) return;
+
   const available = isHolidayAvailable();
 
   if (!available) {
@@ -33,8 +39,8 @@ function showLockedMessage() {
 
   box.classList.remove('oracle-mode');
   badge.innerText = '⏳ Ещё рано!';
-  text.innerText = 'Предсказания и задания для компании откроются ровно 31 декабря. А пока можно нарядить ёлку и поиграть на гирлянде!';
-  playBell(523.25);
+  text.innerText = 'Предсказания и задания откроются ровно 31 декабря. А пока можно нарядить ёлку и поиграть на гирлянде!';
+  if (typeof playBell === 'function') playBell(523.25);
 }
 
 // --- ОРАКУЛ И ЗАДАНИЯ ---
@@ -76,7 +82,7 @@ function askOracle() {
   box.classList.add('oracle-mode');
   badge.innerText = "🔮 Оракул 2027 года";
   text.innerText = prefix + randomPred;
-  playBell(783.99);
+  if (typeof playBell === 'function') playBell(783.99);
 }
 
 function showChallenge() {
@@ -95,10 +101,6 @@ function showChallenge() {
   badge.innerText = "🎲 Быстрое задание";
   text.innerText = randomChal;
 }
-
-// Проверяем дату сразу при загрузке страницы
-updateHolidayButtonsState();
-
 
 // --- 2. ИНТЕРАКТИВНАЯ ЁЛКА ---
 let selectedEmoji = '🔴';
@@ -149,7 +151,7 @@ treeStage.addEventListener('click', (e) => {
 
   const guestName = document.getElementById('guestName').value.trim().slice(0, 12);
   savedOrnaments.push({ x, y, emoji: selectedEmoji, name: guestName });
-  playBell(880);
+  if (typeof playBell === 'function') playBell(880);
   saveAndRenderTree();
 });
 
@@ -170,7 +172,7 @@ function toggleTreeLights() {
     lights.classList.add('lit');
     star.classList.add('lit');
     btn.innerText = '✨ Огни: Вкл';
-    playBell(1046.50);
+    if (typeof playBell === 'function') playBell(1046.50);
   } else {
     lights.classList.remove('lit');
     star.classList.remove('lit');
@@ -188,6 +190,8 @@ function updateTimer() {
   const nextYear = now.getFullYear() + 1;
   const isJanFirst = now.getMonth() === 0 && now.getDate() === 1;
   
+  updateHolidayButtonsState();
+
   if (isJanFirst) {
     document.getElementById('title').innerText = `С Новым ${now.getFullYear()} годом! 🎄`;
     document.getElementById('days').innerText = "00";
@@ -195,7 +199,7 @@ function updateTimer() {
     document.getElementById('minutes').innerText = "00";
     document.getElementById('seconds').innerText = "00";
     document.getElementById('funStat').innerText = "🥂 Ура! Праздник наступил!";
-    if (!celebrated) {
+    if (!celebrated && typeof launchFireworks === 'function') {
       launchFireworks();
       celebrated = true;
     }
