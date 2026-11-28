@@ -44,10 +44,12 @@
     </div>
 
     <!-- Переключатель вкладок -->
-    <div class="tabs-bar">
-      <button class="tab-btn active" id="tabBtnMain" onclick="switchTab('main')">⏳ Таймер и Оракул</button>
-      <button class="tab-btn" id="tabBtnWorkshop" onclick="switchTab('workshop')">🎄 Общая ёлка и снеговик</button>
+        <div class="tabs-bar">
+      <button class="tab-btn active" id="tabBtnMain" onclick="switchTab('main')">⏳ Таймер</button>
+      <button class="tab-btn" id="tabBtnWorkshop" onclick="switchTab('workshop')">🎄 Мастерская</button>
+      <button class="tab-btn" id="tabBtnChat" onclick="switchTab('chat')">💬 Чат <span class="chat-badge" id="chatBadge"></span></button>
     </div>
+
 
     <!-- ВКЛАДКА 1: ТАЙМЕР И ОРАКУЛ -->
     <div id="tabMain" class="tab-panel active">
@@ -78,6 +80,34 @@
       <div class="live-feed" id="liveFeed">
         ✨ Ждём первых украшений от гостей...
       </div>
+
+          <!-- ВКЛАДКА 3: НОВОГОДНИЙ МЕССЕНДЖЕР -->
+    <div id="tabChat" class="tab-panel">
+      <div class="chat-box">
+        <div class="chat-header">
+          <span>💬 Новогодний чат гостей</span>
+          <span class="chat-sub">Сообщения видят все</span>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-empty">Напишите первое поздравление в общий чат! 🥂</div>
+        </div>
+
+        <div class="quick-stickers">
+          <button type="button" onclick="sendQuickSticker('🥂 С наступающим!')">🥂</button>
+          <button type="button" onclick="sendQuickSticker('🎄 Ура!')">🎄</button>
+          <button type="button" onclick="sendQuickSticker('🍊 Держи мандарин!')">🍊</button>
+          <button type="button" onclick="sendQuickSticker('🎉 Салют!')">🎉</button>
+          <button type="button" onclick="sendQuickSticker('❤️ Всех обнял!')">❤️</button>
+          <button type="button" onclick="sendQuickSticker('⛄ Красота!')">⛄</button>
+        </div>
+
+        <form class="chat-form" onsubmit="sendChatMessage(event)">
+          <input type="text" id="chatInput" placeholder="Написать сообщение..." maxlength="180" autocomplete="off">
+          <button type="submit" class="btn-oracle chat-send-btn">➤</button>
+        </form>
+      </div>
+    </div>
 
       <!-- Общая ёлка -->
       <div class="tree-section">
@@ -165,9 +195,9 @@
     </div>
   </div>
 
-  <script src="effects.js?v=14"></script>
-  <script src="oracle.js?v=14"></script>
-  <script src="workshop.js?v=14"></script>
-  <script src="timer.js?v=14"></script>
+  <script src="effects.js?v=15"></script>
+  <script src="oracle.js?v=15"></script>
+  <script src="workshop.js?v=15"></script>
+  <script src="timer.js?v=15"></script>
 </body>
 </html>
