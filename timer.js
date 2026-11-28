@@ -37,9 +37,7 @@ function updateTimer() {
   const nextYear = now.getFullYear() + 1;
   const isJanFirst = now.getMonth() === 0 && now.getDate() === 1;
 
-  if (typeof updateHolidayButtonsState === 'function') {
-    updateHolidayButtonsState();
-  }
+  if (typeof updateHolidayButtonsState === 'function') updateHolidayButtonsState();
 
   if (isJanFirst) {
     document.getElementById('title').innerText = `С Новым ${now.getFullYear()} годом! 🎄`;
