@@ -1,10 +1,18 @@
 window.switchTab = function(tabName) {
   document.getElementById('tabMain').classList.toggle('active', tabName === 'main');
   document.getElementById('tabWorkshop').classList.toggle('active', tabName === 'workshop');
+  document.getElementById('tabChat').classList.toggle('active', tabName === 'chat');
+
   document.getElementById('tabBtnMain').classList.toggle('active', tabName === 'main');
   document.getElementById('tabBtnWorkshop').classList.toggle('active', tabName === 'workshop');
+  document.getElementById('tabBtnChat').classList.toggle('active', tabName === 'chat');
+
+  if (tabName === 'chat' && typeof markChatAsRead === 'function') {
+    markChatAsRead();
+  }
   if (typeof playBell === 'function') playBell(659.25);
 };
+
 
 function initGuestAuth() {
   const savedFirst = localStorage.getItem('ny_first_name') || '';
