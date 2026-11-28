@@ -1,0 +1,409 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background: radial-gradient(circle at top, #1b2735 0%, #090a0f 100%);
+  color: #ffffff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: center;
+  padding: 75px 20px 40px;
+  overflow-x: hidden;
+  position: relative;
+}
+
+#snowCanvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Музыкальная гирлянда */
+.garland {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 55px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  z-index: 10;
+  pointer-events: none;
+  border-top: 3px solid #2d3748;
+}
+
+.bulb {
+  width: 18px;
+  height: 26px;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  margin-top: 6px;
+  position: relative;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.15s ease, filter 0.15s ease;
+  animation: twinkle 2s infinite alternate;
+}
+
+.bulb::before {
+  content: '';
+  position: absolute;
+  top: -6px;
+  left: 5px;
+  width: 8px;
+  height: 7px;
+  background: #4a5568;
+  border-radius: 2px;
+}
+
+.bulb:hover, .bulb.active {
+  transform: scale(1.35);
+  filter: brightness(1.6);
+}
+
+@keyframes twinkle {
+  0% { opacity: 0.65; }
+  100% { opacity: 1; }
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 680px;
+}
+
+h1 {
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, #ffd700, #ff8c00, #ffd700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+}
+
+.subtitle {
+  color: #a0aec0;
+  margin-bottom: 28px;
+  font-size: 1.05rem;
+}
+
+.timer-container {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.time-box {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 18px 14px;
+  min-width: 96px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s;
+}
+
+.time-box:hover {
+  transform: translateY(-4px);
+}
+
+.number {
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #ffd700;
+  line-height: 1;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: 0.85rem;
+  color: #cbd5e0;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.fun-stats {
+  background: rgba(255, 140, 0, 0.12);
+  border: 1px dashed rgba(255, 140, 0, 0.4);
+  padding: 10px 22px;
+  border-radius: 50px;
+  margin-bottom: 26px;
+  font-size: 0.98rem;
+  color: #fbd38d;
+}
+
+.oracle-input-wrap {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  width: 100%;
+  max-width: 420px;
+  justify-content: center;
+}
+
+input[type="text"] {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  font-size: 1rem;
+  outline: none;
+}
+
+input[type="text"]::placeholder {
+  color: #a0aec0;
+}
+
+input[type="text"]:focus {
+  border-color: #ffd700;
+}
+
+.controls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+button {
+  border: none;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-oracle {
+  background: linear-gradient(135deg, #8e44ad, #6c5ce7);
+  color: white;
+  box-shadow: 0 4px 15px rgba(108, 92, 231, 0.4);
+}
+
+.btn-oracle:hover {
+  transform: scale(1.04);
+}
+
+.btn-challenge {
+  background: linear-gradient(135deg, #ff6b6b, #ee5253);
+  color: white;
+  box-shadow: 0 4px 15px rgba(238, 82, 83, 0.4);
+}
+
+.btn-challenge:hover {
+  transform: scale(1.04);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.result-card {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  border-radius: 16px;
+  padding: 18px;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.08rem;
+  line-height: 1.45;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  margin-bottom: 35px;
+  transition: all 0.25s ease;
+}
+
+.result-card.oracle-mode {
+  border-color: rgba(162, 155, 254, 0.6);
+  background: rgba(108, 92, 231, 0.18);
+}
+
+.card-badge {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: #ffd700;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+
+/* Блок интерактивной ёлки */
+.tree-section {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 22px 16px;
+}
+
+.tree-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #ffd700;
+  margin-bottom: 6px;
+}
+
+.tree-hint {
+  font-size: 0.9rem;
+  color: #cbd5e0;
+  margin-bottom: 15px;
+}
+
+.ornament-picker {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.ornament-btn {
+  font-size: 1.45rem;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.ornament-btn:hover {
+  transform: scale(1.1);
+}
+
+.ornament-btn.selected {
+  border-color: #ffd700;
+  background: rgba(255, 215, 0, 0.18);
+  transform: scale(1.12);
+}
+
+.tree-stage {
+  position: relative;
+  width: 280px;
+  height: 320px;
+  margin: 0 auto 16px;
+  cursor: crosshair;
+  user-select: none;
+}
+
+.placed-ornament {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(0);
+  font-size: 1.65rem;
+  cursor: pointer;
+  animation: popIn 0.25s forwards;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.placed-ornament span.tag {
+  font-size: 0.65rem;
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffd700;
+  padding: 1px 5px;
+  border-radius: 6px;
+  margin-top: -4px;
+  white-space: nowrap;
+}
+
+@keyframes popIn {
+  to { transform: translate(-50%, -50%) scale(1); }
+}
+
+.tree-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Светящиеся огоньки и звезда на ёлке */
+.tree-lights {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.tree-lights.lit {
+  opacity: 1;
+}
+
+.tree-lights circle {
+  animation: treeBlink 1.4s infinite alternate;
+}
+
+.tree-lights circle:nth-child(2n) {
+  animation-delay: 0.4s;
+}
+
+.tree-lights circle:nth-child(3n) {
+  animation-delay: 0.8s;
+}
+
+.tree-star {
+  transition: filter 0.3s ease;
+}
+
+.tree-star.lit {
+  filter: drop-shadow(0 0 10px #ffd700) drop-shadow(0 0 20px #ff8c00);
+  animation: starPulse 1.8s infinite alternate;
+}
+
+@keyframes treeBlink {
+  0% {
+    opacity: 0.35;
+    filter: drop-shadow(0 0 2px currentColor);
+  }
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 14px #ffffff);
+  }
+}
+
+@keyframes starPulse {
+  0% { filter: drop-shadow(0 0 6px #ffd700); }
+  100% { filter: drop-shadow(0 0 18px #ffd700) drop-shadow(0 0 28px #ff8c00); }
+}
+
+@media (max-width: 500px) {
+  .time-box { min-width: 72px; padding: 14px 8px; }
+  .number { font-size: 2.1rem; }
+  h1 { font-size: 1.65rem; }
+}
