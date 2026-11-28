@@ -22,6 +22,20 @@ let isSyncing = false;
 let lastPushTime = 0;
 let seenMessagesCount = (window.sharedData.messages || []).length;
 
+// Помощник для запросов с жёстким таймаутом 3 секунды (чтобы ничего не зависало)
+async function fetchWithTimeout(url, options = {}, timeoutMs = 3000) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, { ...options, signal: controller.signal });
+    clearTimeout(id);
+    return response;
+  } catch (err) {
+    clearTimeout(id);
+    throw err;
+  }
+}
+
 window.getTimeStr = function() {
   const now = new Date();
   return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
@@ -155,12 +169,12 @@ window.pushSharedData = async function() {
 
   isSyncing = true;
   try {
-    const res = await fetch(JSONBIN_URL, {
+    const res = await fetchWithTimeout(JSONBIN_URL, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY.trim() },
       body: JSON.stringify(window.sharedData)
-    });
-    if (!res.ok) setFeedStatus(`⚠️ Ошибка облака (код ${res.status}). Проверьте API_KEY!`);
+    }, 3500);
+    if (!res.ok) setFeedStatus(`⚠️ Ошибка облака (код ${res.status})`);
   } catch (e) {
     setFeedStatus(window.sharedData.lastAction + " (💾 Локально)");
   } finally {
@@ -169,11 +183,13 @@ window.pushSharedData = async function() {
 };
 
 window.fetchSharedData = async function() {
-  if (isSyncing || Date.now() - lastPushTime < 4500) return;
+  if (isSyncing || Date.now() - lastPushTime < 5000) return;
   if (!API_KEY || API_KEY.includes("ВСТАВЬТЕ")) return;
 
   try {
-    const res = await fetch(`${JSONBIN_URL}/latest`, { headers: { 'X-Master-Key': API_KEY.trim() } });
+    const res = await fetchWithTimeout(`${JSONBIN_URL}/latest`, {
+      headers: { 'X-Master-Key': API_KEY.trim() }
+    }, 3000);
     if (!res.ok) return;
     const json = await res.json();
     const data = json.record;
