@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Обратный отсчёт до Нового года 2027</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -38,19 +38,20 @@
       </div>
     </div>
 
+    <!-- Переключаемая статистика -->
     <div class="fun-stats" id="funStat">
       🍊 Считаем мандарины...
     </div>
 
     <!-- Ввод имени -->
     <div class="oracle-input-wrap">
-      <input type="text" id="guestName" placeholder="Твоё имя (для Оракула и игрушек на ёлке)">
+      <input type="text" id="guestName" placeholder="Твоё имя (для Оракула и игрушек)">
     </div>
 
-    <!-- Кнопки управления -->
+    <!-- Главные кнопки -->
     <div class="controls">
-      <button class="btn-oracle" onclick="askOracle()">🔮 Предсказание на 2027</button>
-      <button class="btn-challenge" onclick="showChallenge()">🎲 Задание</button>
+      <button class="btn-oracle" onclick="askOracle()">🔒 Предсказание (31 дек)</button>
+      <button class="btn-challenge" onclick="showChallenge()">🔒 Задание (31 дек)</button>
       <button class="btn-secondary" onclick="launchFireworks()">🎉 Салют</button>
       <button class="btn-secondary" id="snowToggleBtn" onclick="toggleSnow()">❄️ Снег: Вкл</button>
     </div>
@@ -58,13 +59,13 @@
     <!-- Карточка результата -->
     <div class="result-card" id="resultBox">
       <div class="card-badge" id="cardBadge">Подсказка</div>
-      <div id="cardText">Введи имя и нажми «Предсказание на 2027» или наряди ёлку ниже!</div>
+      <div id="cardText">Наряди общую ёлку или слепи семейного снеговика ниже!</div>
     </div>
 
-    <!-- Интерактивная ёлка -->
+    <!-- Раздел 1: Интерактивная ёлка -->
     <div class="tree-section">
       <div class="tree-title">🎄 Наряди общую ёлку</div>
-      <div class="tree-hint">Выбери игрушку и нажми на ветки ёлки (нажми на игрушку, чтобы снять)</div>
+      <div class="tree-hint">Выбери игрушку и нажми на ветки (нажми на игрушку, чтобы снять)</div>
 
       <div class="ornament-picker" id="ornamentPicker">
         <button class="ornament-btn selected" data-emoji="🔴">🔴</button>
@@ -78,19 +79,11 @@
 
       <div class="tree-stage" id="treeStage">
         <svg viewBox="0 0 280 320" width="280" height="320">
-          <!-- Ствол -->
           <rect x="122" y="265" width="36" height="45" rx="4" fill="#5c3a21" />
-          <!-- Нижний ярус -->
           <polygon points="140,120 35,270 245,270" fill="#145a32" />
-          <!-- Средний ярус -->
           <polygon points="140,70 55,195 225,195" fill="#196f3d" />
-          <!-- Верхний ярус -->
           <polygon points="140,25 78,125 202,125" fill="#1e8449" />
-          
-          <!-- Звезда на макушке -->
           <polygon id="treeStar" class="tree-star lit" points="140,4 146,18 161,19 149,29 153,44 140,35 127,44 131,29 119,19 134,18" fill="#ffd700" />
-
-          <!-- Светящиеся огоньки на ветках -->
           <g id="treeLightsGroup" class="tree-lights lit">
             <circle cx="125" cy="75" r="4.5" fill="#ff4757" />
             <circle cx="155" cy="95" r="4.5" fill="#ffd700" />
@@ -115,48 +108,34 @@
         <button class="btn-secondary" onclick="clearTree()">🧹 Снять игрушки</button>
       </div>
     </div>
-      <!-- Конструктор семейного снеговика -->
+
+    <!-- Раздел 2: Конструктор семейного снеговика -->
     <div class="snowman-section">
       <div class="tree-title">⛄ Слепи семейного снеговика</div>
       <div class="tree-hint">Нажимай на кнопки ниже, чтобы подобрать наряд и дать ему имя</div>
 
       <div class="snowman-stage">
         <svg viewBox="0 0 260 280" width="260" height="280">
-          <!-- Сугроб под снеговиком -->
           <ellipse cx="130" cy="262" rx="95" ry="14" fill="rgba(255, 255, 255, 0.2)" />
-
-          <!-- Руки-веточки -->
           <g stroke="#6d4c41" stroke-width="4" stroke-linecap="round">
             <line x1="82" y1="145" x2="35" y2="115" />
             <line x1="48" y1="123" x2="38" y2="102" />
             <line x1="178" y1="145" x2="225" y2="115" />
             <line x1="212" y1="123" x2="222" y2="102" />
           </g>
-
-          <!-- Нижний ком -->
           <circle cx="130" cy="212" r="52" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-          <!-- Средний ком -->
           <circle cx="130" cy="142" r="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-          <!-- Голова -->
           <circle cx="130" cy="84" r="27" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
-
-          <!-- Пуговицы -->
           <circle cx="130" cy="132" r="3.5" fill="#1e293b" />
           <circle cx="130" cy="148" r="3.5" fill="#1e293b" />
           <circle cx="130" cy="164" r="3.5" fill="#1e293b" />
-
-          <!-- Глаза -->
           <circle cx="120" cy="77" r="3" fill="#0f172a" />
           <circle cx="140" cy="77" r="3" fill="#0f172a" />
-
-          <!-- Слой для шарфа -->
           <g id="snowmanScarf"></g>
-          <!-- Слой для носа и улыбки -->
           <g id="snowmanFace"></g>
-          <!-- Слой для головного убора -->
           <g id="snowmanHat"></g>
         </svg>
-        <div class="snowman-name-tag" id="snowmanNameDisplay">Снежок</div>
+        <div class="snowman-name-tag" id="snowmanNameDisplay">⛄ Снежок</div>
       </div>
 
       <div class="snowman-controls">
@@ -166,12 +145,11 @@
         <button class="btn-secondary" onclick="renameSnowman()">✏️ Имя</button>
       </div>
     </div>
-</div>
+  </div>
 
-  <script src="effects.js"></script>
-  <script src="app.js"></script>
-  <script src="effects.js?v=2"></script>
-  <script src="app.js?v=2"></script>
-</body>
+  <!-- Подключаем все модули по порядку -->
+  <script src="effects.js?v=6"></script>
+  <script src="games.js?v=6"></script>
+  <script src="timer.js?v=6"></script>
 </body>
 </html>
