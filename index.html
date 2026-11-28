@@ -10,6 +10,17 @@
 
   <div class="garland" id="garland"></div>
   <canvas id="snowCanvas"></canvas>
+  
+<!-- Сноска слева: кто что делал -->
+  <aside class="activity-log" id="activityLog">
+    <div class="log-header" onclick="toggleLogMobile()">
+      <span>📜 Кто что делал</span>
+      <span class="log-toggle-icon" id="logToggleIcon">▼</span>
+    </div>
+    <ul class="log-list" id="activityList">
+      <li class="log-empty">Пока тихо... Украсьте ёлку или снеговика!</li>
+    </ul>
+  </aside>
 
   <!-- Окно регистрации при входе -->
   <div class="auth-overlay" id="authOverlay">
