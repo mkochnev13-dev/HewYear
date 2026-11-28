@@ -115,7 +115,58 @@
         <button class="btn-secondary" onclick="clearTree()">🧹 Снять игрушки</button>
       </div>
     </div>
-  </div>
+      <!-- Конструктор семейного снеговика -->
+    <div class="snowman-section">
+      <div class="tree-title">⛄ Слепи семейного снеговика</div>
+      <div class="tree-hint">Нажимай на кнопки ниже, чтобы подобрать наряд и дать ему имя</div>
+
+      <div class="snowman-stage">
+        <svg viewBox="0 0 260 280" width="260" height="280">
+          <!-- Сугроб под снеговиком -->
+          <ellipse cx="130" cy="262" rx="95" ry="14" fill="rgba(255, 255, 255, 0.2)" />
+
+          <!-- Руки-веточки -->
+          <g stroke="#6d4c41" stroke-width="4" stroke-linecap="round">
+            <line x1="82" y1="145" x2="35" y2="115" />
+            <line x1="48" y1="123" x2="38" y2="102" />
+            <line x1="178" y1="145" x2="225" y2="115" />
+            <line x1="212" y1="123" x2="222" y2="102" />
+          </g>
+
+          <!-- Нижний ком -->
+          <circle cx="130" cy="212" r="52" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+          <!-- Средний ком -->
+          <circle cx="130" cy="142" r="38" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+          <!-- Голова -->
+          <circle cx="130" cy="84" r="27" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2" />
+
+          <!-- Пуговицы -->
+          <circle cx="130" cy="132" r="3.5" fill="#1e293b" />
+          <circle cx="130" cy="148" r="3.5" fill="#1e293b" />
+          <circle cx="130" cy="164" r="3.5" fill="#1e293b" />
+
+          <!-- Глаза -->
+          <circle cx="120" cy="77" r="3" fill="#0f172a" />
+          <circle cx="140" cy="77" r="3" fill="#0f172a" />
+
+          <!-- Слой для шарфа -->
+          <g id="snowmanScarf"></g>
+          <!-- Слой для носа и улыбки -->
+          <g id="snowmanFace"></g>
+          <!-- Слой для головного убора -->
+          <g id="snowmanHat"></g>
+        </svg>
+        <div class="snowman-name-tag" id="snowmanNameDisplay">Снежок</div>
+      </div>
+
+      <div class="snowman-controls">
+        <button class="btn-secondary" onclick="nextSnowmanPart('hat')">🎩 Шапка</button>
+        <button class="btn-secondary" onclick="nextSnowmanPart('scarf')">🧣 Шарф</button>
+        <button class="btn-secondary" onclick="nextSnowmanPart('face')">🥕 Лицо</button>
+        <button class="btn-secondary" onclick="renameSnowman()">✏️ Имя</button>
+      </div>
+    </div>
+</div>
 
   <script src="effects.js"></script>
   <script src="app.js"></script>
