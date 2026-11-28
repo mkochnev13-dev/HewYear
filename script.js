@@ -1,4 +1,4 @@
-// --- ЛОГИКА СНЕГОПАДА ---
+// --- НАСТРОЙКА ХОЛСТА (СНЕГ + САЛЮТ) ---
 const canvas = document.getElementById('snowCanvas');
 const ctx = canvas.getContext('2d');
 let width = canvas.width = window.innerWidth;
@@ -19,8 +19,39 @@ const snowflakes = Array.from({ length: 90 }, () => ({
   opacity: Math.random() * 0.6 + 0.3
 }));
 
-function drawSnow() {
+// Массив частиц для встроенного салюта
+let fireworkParticles = [];
+const colors = ['#ffd700', '#ff4757', '#2ed573', '#1e90ff', '#ff6b81', '#eccc68', '#ffffff'];
+
+function createBurst(x, y) {
+  for (let i = 0; i < 65; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = Math.random() * 6 + 2;
+    fireworkParticles.push({
+      x: x,
+      y: y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      r: Math.random() * 3 + 1.5,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      decay: Math.random() * 0.015 + 0.012
+    });
+  }
+}
+
+function launchFireworks() {
+  // Запускаем 3 залпа в разных точках экрана
+  createBurst(width * 0.5, height * 0.4);
+  setTimeout(() => createBurst(width * 0.25, height * 0.35), 200);
+  setTimeout(() => createBurst(width * 0.75, height * 0.35), 400);
+}
+
+// Общий цикл отрисовки снега и салюта
+function animate() {
   ctx.clearRect(0, 0, width, height);
+
+  // 1. Рисуем снег
   if (snowEnabled) {
     for (let flake of snowflakes) {
       ctx.beginPath();
@@ -39,9 +70,33 @@ function drawSnow() {
       if (flake.x < 0) flake.x = width;
     }
   }
-  requestAnimationFrame(drawSnow);
+
+  // 2. Рисуем частицы салюта
+  for (let i = fireworkParticles.length - 1; i >= 0; i--) {
+    const p = fireworkParticles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.vy += 0.08; // легкая гравитация
+    p.vx *= 0.98; // сопротивление воздуха
+    p.alpha -= p.decay;
+
+    if (p.alpha <= 0) {
+      fireworkParticles.splice(i, 1);
+      continue;
+    }
+
+    ctx.save();
+    ctx.globalAlpha = p.alpha;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  requestAnimationFrame(animate);
 }
-drawSnow();
+animate();
 
 function toggleSnow() {
   snowEnabled = !snowEnabled;
@@ -110,18 +165,6 @@ function showChallenge() {
     box.innerText = random;
     box.classList.add('visible');
   }, 150);
-}
-
-function launchFireworks() {
-  confetti({
-    particleCount: 100,
-    spread: 70,
-    origin: { y: 0.6 }
-  });
-  setTimeout(() => {
-    confetti({ particleCount: 60, angle: 60, spread: 55, origin: { x: 0 } });
-    confetti({ particleCount: 60, angle: 120, spread: 55, origin: { x: 1 } });
-  }, 250);
 }
 
 document.getElementById('challengeBox').classList.add('visible');
