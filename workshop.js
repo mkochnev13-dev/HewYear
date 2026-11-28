@@ -1,4 +1,3 @@
-// ВСТАВЬТЕ ВАШ X-MASTER-KEY ВО ВТОРУЮ СТРОКУ:
 const BIN_ID = "6b0b18db75de94618d323137";
 const API_KEY = "$2a$10$Cru3JlLjNvz/criuEjTsAeT/wmHXUmAmOoyE/Y/nQQsK/zAIjZYhC";
 const JSONBIN_URL = `https://jsonbin.io{BIN_ID}`;
@@ -39,12 +38,9 @@ let sharedData = {
   lastAction: "✨ Нарядите ёлку или снеговика — это увидят все гости!"
 };
 
-// Загружаем локальную копию при старте
 try {
   const localCache = JSON.parse(localStorage.getItem('ny_workshop_backup'));
-  if (localCache && Array.isArray(localCache.ornaments)) {
-    sharedData = { ...sharedData, ...localCache };
-  }
+  if (localCache && Array.isArray(localCache.ornaments)) sharedData = { ...sharedData, ...localCache };
 } catch (e) {}
 
 let isSyncing = false;
@@ -68,7 +64,7 @@ function renderWorkshop() {
       el.onclick = (e) => {
         e.stopPropagation();
         sharedData.ornaments.splice(idx, 1);
-        sharedData.lastAction = `🧹 ${getGuestName()} снял(а) игрушку ${item.emoji}`;
+        sharedData.lastAction = `🧹 ${getGuestName(false)} снял(а) игрушку ${item.emoji}`;
         pushSharedData();
       };
       layer.appendChild(el);
@@ -106,46 +102,33 @@ function renderWorkshop() {
 
 async function pushSharedData() {
   lastPushTime = Date.now();
-  // Всегда сохраняем резервную копию в браузер
   try { localStorage.setItem('ny_workshop_backup', JSON.stringify(sharedData)); } catch (e) {}
   renderWorkshop();
 
-  if (!API_KEY || API_KEY.includes("ВСТАВЬТЕ")) {
-    setFeedStatus(sharedData.lastAction + " (⚠️ Не вписан API_KEY в workshop.js)");
-    return;
-  }
+  if (!API_KEY || API_KEY.includes("ВСТАВЬТЕ")) return;
 
   isSyncing = true;
   try {
     const res = await fetch(JSONBIN_URL, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-Master-Key': API_KEY.trim()
-      },
+      headers: { 'Content-Type': 'application/json', 'X-Master-Key': API_KEY.trim() },
       body: JSON.stringify(sharedData)
     });
-    if (!res.ok) {
-      setFeedStatus(`⚠️ Ошибка сохранения в облако (код ${res.status}). Проверьте API_KEY!`);
-    }
+    if (!res.ok) setFeedStatus(`⚠️ Ошибка облака (код ${res.status}). Проверьте API_KEY!`);
   } catch (e) {
-    setFeedStatus(sharedData.lastAction + " (💾 Сохранено на этом устройстве)");
+    setFeedStatus(sharedData.lastAction + " (💾 Локально)");
   } finally {
     isSyncing = false;
   }
 }
 
 async function fetchSharedData() {
-  // Не перезаписываем данные, если идёт отправка или прошло меньше 5 сек после нашего клика
   if (isSyncing || Date.now() - lastPushTime < 5000) return;
   if (!API_KEY || API_KEY.includes("ВСТАВЬТЕ")) return;
 
   try {
-    const res = await fetch(`${JSONBIN_URL}/latest`, {
-      headers: { 'X-Master-Key': API_KEY.trim() }
-    });
+    const res = await fetch(`${JSONBIN_URL}/latest`, { headers: { 'X-Master-Key': API_KEY.trim() } });
     if (!res.ok) return;
-
     const json = await res.json();
     const data = json.record;
     if (data && (Array.isArray(data.ornaments) || data.snowman)) {
@@ -167,9 +150,8 @@ if (treeStage) {
     const y = Math.round(e.clientY - r.top);
     if (y < 25 || y > 275) return;
 
-    const guest = getGuestName();
-    sharedData.ornaments.push({ x, y, emoji: selectedEmoji, name: guest });
-    sharedData.lastAction = `🎄 ${guest} повесил(а) ${selectedEmoji} на ёлку!`;
+    sharedData.ornaments.push({ x, y, emoji: selectedEmoji, name: getGuestName(true) });
+    sharedData.lastAction = `🎄 ${getGuestName(false)} повесил(а) ${selectedEmoji} на ёлку!`;
     if (typeof playBell === 'function') playBell(880);
     pushSharedData();
   };
@@ -177,37 +159,35 @@ if (treeStage) {
 
 window.clearTree = function() {
   sharedData.ornaments = [];
-  sharedData.lastAction = `🧹 ${getGuestName()} снял(а) все игрушки с ёлки`;
+  sharedData.lastAction = `🧹 ${getGuestName(false)} снял(а) все игрушки с ёлки`;
   pushSharedData();
 };
 
 window.toggleTreeLights = function() {
   sharedData.lightsOn = !sharedData.lightsOn;
   sharedData.lastAction = sharedData.lightsOn
-    ? `✨ ${getGuestName()} зажёг(ла) гирлянду на ёлке!`
-    : `🌑 ${getGuestName()} выключил(а) огни на ёлке`;
+    ? `✨ ${getGuestName(false)} зажёг(ла) гирлянду на ёлке!`
+    : `🌑 ${getGuestName(false)} выключил(а) огни на ёлке`;
   if (sharedData.lightsOn && typeof playBell === 'function') playBell(1046.50);
   pushSharedData();
 };
 
 window.nextSnowmanPart = function(part) {
-  const guest = getGuestName();
   if (part === 'hat') sharedData.snowman.hat = (sharedData.snowman.hat + 1) % hats.length;
   if (part === 'scarf') sharedData.snowman.scarf = (sharedData.snowman.scarf + 1) % scarves.length;
   if (part === 'face') sharedData.snowman.face = (sharedData.snowman.face + 1) % faces.length;
-  sharedData.snowman.updatedBy = guest;
-  sharedData.lastAction = `⛄ ${guest} обновил(а) наряд снеговика!`;
+  sharedData.snowman.updatedBy = getGuestName(false);
+  sharedData.lastAction = `⛄ ${getGuestName(false)} обновил(а) наряд снеговика!`;
   if (typeof playBell === 'function') playBell(987.77);
   pushSharedData();
 };
 
 window.renameSnowman = function() {
-  const guest = getGuestName();
   const res = prompt('Как назовём общего снеговика?', sharedData.snowman.name);
   if (res && res.trim()) {
     sharedData.snowman.name = res.trim().slice(0, 18);
-    sharedData.snowman.updatedBy = guest;
-    sharedData.lastAction = `✏️ ${guest} назвал(а) снеговика «${sharedData.snowman.name}»`;
+    sharedData.snowman.updatedBy = getGuestName(false);
+    sharedData.lastAction = `✏️ ${getGuestName(false)} назвал(а) снеговика «${sharedData.snowman.name}»`;
     if (typeof playBell === 'function') playBell(1046.50);
     pushSharedData();
   }
