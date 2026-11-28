@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Обратный отсчёт до Нового года 2027</title>
+  <script src="https://jsdelivr.net"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1b2735 0%, #090a0f 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snowCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ffd700, #ff8c00, #ffd700);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(255, 215, 0, 0.2);
+    }
+
+    .subtitle {
+      color: #a0aec0;
+      margin-bottom: 35px;
+      font-size: 1.1rem;
+    }
+
+    .timer-container {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .time-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 20px 15px;
+      min-width: 100px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s;
+    }
+
+    .time-box:hover {
+      transform: translateY(-5px);
+    }
+
+    .number {
+      font-size: 3rem;
+      font-weight: 800;
+      color: #ffd700;
+      line-height: 1;
+      margin-bottom: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .label {
+      font-size: 0.9rem;
+      color: #cbd5e0;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .fun-stats {
+      background: rgba(255, 140, 0, 0.12);
+      border: 1px dashed rgba(255, 140, 0, 0.4);
+      padding: 12px 24px;
+      border-radius: 50px;
+      margin-bottom: 35px;
+      font-size: 1.05rem;
+      color: #fbd38d;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 25px;
+    }
+
+    button {
+      border: none;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-challenge {
+      background: linear-gradient(135deg, #ff6b6b, #ee5253);
+      color: white;
+      box-shadow: 0 4px 15px rgba(238, 82, 83, 0.4);
+    }
+
+    .btn-challenge:hover {
+      transform: scale(1.05);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .challenge-card {
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      border-radius: 16px;
+      padding: 20px;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      line-height: 1.4;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+    }
+
+    .challenge-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 500px) {
+      .time-box { min-width: 72px; padding: 15px 10px; }
+      .number { font-size: 2.1rem; }
+      h1 { font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="content">
+    <h1 id="title">До Нового 2027 года осталось</h1>
+    <p class="subtitle">Готовим мандарины и загадываем желания</p>
+
+    <div class="timer-container" id="timer">
+      <div class="time-box">
+        <div class="number" id="days">00</div>
+        <div class="label">Дней</div>
+      </div>
+      <div class="time-box">
+        <div class="number" id="hours">00</div>
+        <div class="label">Часов</div>
+      </div>
+      <div class="time-box">
+        <div class="number" id="minutes">00</div>
+        <div class="label">Минут</div>
+      </div>
+      <div class="time-box">
+        <div class="number" id="seconds">00</div>
+        <div class="label">Секунд</div>
+      </div>
+    </div>
+
+    <div class="fun-stats" id="funStat">
+      🍊 Считаем мандарины...
+    </div>
+
+    <div class="controls">
+      <button class="btn-challenge" onclick="showChallenge()">🎲 Мне скучно (Задание)</button>
+      <button class="btn-secondary" onclick="launchFireworks()">🎉 Салют</button>
+      <button class="btn-secondary" id="snowToggleBtn" onclick="toggleSnow()">❄️ Снег: Вкл</button>
+    </div>
+
+    <div class="challenge-card" id="challengeBox">
+      Нажмите «Мне скучно», чтобы получить быстрое задание для компании!
+    </div>
+  </div>
+
+  <!-- Подключаем файл со скриптами -->
+  <script src="script.js"></script>
+</body>
+</html>
