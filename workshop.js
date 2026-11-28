@@ -131,5 +131,5 @@ window.renameSnowman = function() {
 };
 
 renderWorkshop();
-fetchSharedData();
-setInterval(fetchSharedData, 4500);
+setTimeout(fetchSharedData, 1500);
+setInterval(fetchSharedData, 5000);
