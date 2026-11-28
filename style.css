@@ -428,3 +428,42 @@ button.locked-btn {
 button.locked-btn:hover {
   transform: none;
 }
+/* Блок конструктора снеговика */
+.snowman-section {
+  width: 100%;
+  max-width: 520px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 22px 16px;
+  margin-top: 25px;
+}
+
+.snowman-stage {
+  position: relative;
+  width: 260px;
+  height: 295px;
+  margin: 0 auto 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.snowman-name-tag {
+  background: rgba(255, 215, 0, 0.16);
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  color: #ffd700;
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  margin-top: -10px;
+}
+
+.snowman-controls {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
